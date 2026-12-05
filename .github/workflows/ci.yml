@@ -1,0 +1,33 @@
+# 풀 리퀘스트와 main 푸시마다 lint, typecheck, test, build를 돌린다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 읽기 권한만 사용
+permissions:
+  contents: read
+
+# 같은 브랜치의 이전 실행은 취소한다
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 브랜치 보호의 필수 검사 이름과 같아야 하므로 바꾸지 않는다
+    name: lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
